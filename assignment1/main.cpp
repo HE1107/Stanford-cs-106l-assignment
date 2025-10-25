@@ -16,8 +16,9 @@
 #include <string>
 #include <vector>
 
-const std::string COURSES_OFFERED_PATH = "student_output/courses_offered.csv";
-const std::string COURSES_NOT_OFFERED_PATH = "student_output/courses_not_offered.csv";
+const std::string COURSES_PATH ="/Users/heyufei/Downloads/code/cs106l-assignments/assignment1/courses.csv";
+const std::string COURSES_OFFERED_PATH = "/Users/heyufei/Downloads/code/cs106l-assignments/assignment1/student_output/courses_offered.csv";
+const std::string COURSES_NOT_OFFERED_PATH = "/Users/heyufei/Downloads/code/cs106l-assignments/assignment1/student_output/courses_not_offered.csv";
 
 /**
  * Represents a course a student can take in ExploreCourses.
@@ -25,9 +26,9 @@ const std::string COURSES_NOT_OFFERED_PATH = "student_output/courses_not_offered
  * Hint: Remember what types C++ streams work with?!
  */
 struct Course {
-  /* STUDENT TODO */ title;
-  /* STUDENT TODO */ number_of_units;
-  /* STUDENT TODO */ quarter;
+  std::string title;
+  std::string number_of_units;
+  std::string quarter;
 };
 
 /**
@@ -58,7 +59,24 @@ struct Course {
  * @param filename The name of the file to parse.
  * @param courses  A vector of courses to populate.
  */
-void parse_csv(std::string filename, std::vector<Course> courses) {
+void parse_csv(const std::string& filename, std::vector<Course>& courses) {
+  std::ifstream input_file(filename);
+
+  if (input_file.is_open()){
+    std::string info;
+    getline(input_file,info);
+    while (getline(input_file,info)){
+      auto return_vec = split(info,',');
+      Course parse_course;
+      parse_course.title = return_vec[0];
+      parse_course.number_of_units = return_vec[1];
+      parse_course.quarter = return_vec[2];
+
+      courses.push_back(parse_course);
+      //courses.emplace_back(parse_course);
+    }
+    return ;
+  }
   /* (STUDENT TODO) Your code goes here... */
 }
 
@@ -80,7 +98,23 @@ void parse_csv(std::string filename, std::vector<Course> courses) {
  * @param all_courses A vector of all courses gotten by calling `parse_csv`.
  *                    This vector will be modified by removing all offered courses.
  */
-void write_courses_offered(std::vector<Course> all_courses) {
+void write_courses_offered(std::vector<Course>& all_courses) {
+  std::ofstream output_file(COURSES_OFFERED_PATH);
+
+  std::vector<Course> vector_need_deleted;
+  if (output_file.is_open()){
+    output_file << "Title,Number of Units,Quarter\n";
+    for (auto it = all_courses.begin();it != all_courses.end();++it){
+      if (it->quarter !="null") {
+        output_file << it->title <<","<<it->number_of_units<<","<<it->quarter<<"\n";
+        vector_need_deleted.push_back(*it);
+      }
+    }
+    output_file.close();
+  }
+  for(const auto& c:vector_need_deleted){
+    delete_elem_from_vector(all_courses,c);
+  }
   /* (STUDENT TODO) Your code goes here... */
 }
 
@@ -97,7 +131,16 @@ void write_courses_offered(std::vector<Course> all_courses) {
  *
  * @param unlisted_courses A vector of courses that are not offered.
  */
-void write_courses_not_offered(std::vector<Course> unlisted_courses) {
+void write_courses_not_offered(const std::vector<Course>& unlisted_courses) {
+  std::ofstream output_file(COURSES_NOT_OFFERED_PATH);
+
+  if (output_file.is_open()){
+    std::string info;
+    output_file << "Title,Number of Units,Quarter\n";
+    for(auto it = unlisted_courses.begin();it != unlisted_courses.end();++it){
+      output_file << it->title << ',' << it->number_of_units << ',' << it->quarter << '\n';
+    }
+  }
   /* (STUDENT TODO) Your code goes here... */
 }
 
@@ -106,7 +149,7 @@ int main() {
   static_assert(is_valid_course<Course>, "Course struct is not correctly defined!");
 
   std::vector<Course> courses;
-  parse_csv("courses.csv", courses);
+  parse_csv(COURSES_PATH, courses);
 
   /* Uncomment for debugging... */
   // print_courses(courses);

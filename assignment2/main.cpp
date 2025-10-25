@@ -8,13 +8,14 @@
  */
 
 #include <fstream>
+#include <sstream>
 #include <iostream>
 #include <queue>
 #include <set>
 #include <string>
 #include <unordered_set>
 
-std::string kYourName = "STUDENT TODO"; // Don't forget to change this!
+std::string kYourName = "Jacson He"; // Don't forget to change this!
 
 /**
  * Takes in a file name and returns a set containing all of the applicant names as a set.
@@ -28,9 +29,30 @@ std::string kYourName = "STUDENT TODO"; // Don't forget to change this!
  * to also change the corresponding functions in `utils.h`.
  */
 std::set<std::string> get_applicants(std::string filename) {
+  std::ifstream input_file(filename);
+  std::set<std::string> name;
+
+  if(input_file.is_open()){
+    std::string s;
+    while(getline(input_file,s)){
+      name.insert(s);
+    }
+    input_file.close();
+  }
+  return name;
   // STUDENT TODO: Implement this function.
 }
 
+std::string extract_name(const std::string& fullname){
+  std::istringstream iss(fullname);
+  std::string first,last;
+  iss >> first >> last;
+  return std::string(1,first[0]) + std::string(1,last[0]);
+}
+
+bool match(std::string name){
+  return extract_name(name) == extract_name(kYourName);
+}
 /**
  * Takes in a set of student names by reference and returns a queue of names
  * that match the given student name.
@@ -40,6 +62,14 @@ std::set<std::string> get_applicants(std::string filename) {
  * @return          A queue containing pointers to each matching name.
  */
 std::queue<const std::string*> find_matches(std::string name, std::set<std::string>& students) {
+  std::queue<const std::string*> same_first_name;
+
+  for(std::set<std::string>::iterator it =students.begin();it!=students.end();++it){
+    if(match(*it)){
+      same_first_name.push(&*it);
+    }
+  }
+  return same_first_name;
   // STUDENT TODO: Implement this function.
 }
 
@@ -54,6 +84,17 @@ std::queue<const std::string*> find_matches(std::string name, std::set<std::stri
  *                Will return "NO MATCHES FOUND." if `matches` is empty.
  */
 std::string get_match(std::queue<const std::string*>& matches) {
+  if (matches.empty()) {
+        return "NO MATCHES FOUND.";
+    }
+
+    std::srand(std::time(nullptr));
+    int idx = std::rand() % matches.size();
+
+    for (int i = 0; i < idx; i++) {
+        matches.pop();
+    }
+    return *matches.front();
   // STUDENT TODO: Implement this function.
 }
 
